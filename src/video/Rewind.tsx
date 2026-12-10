@@ -11,7 +11,7 @@ import {Effort, Heart, Records} from './scenes/efforts';
 import {Calendar, Months, Split, Streak} from './scenes/rhythm';
 import {RouteMap, RouteStats} from './scenes/route';
 import {Climb, Distance, Intro, Outro} from './scenes/totals';
-import {DARK, INK, mix, MONO, SANS} from './theme';
+import {DARK, INK, mix, MONO, readableAccent, SANS} from './theme';
 import {SCENES, type SceneName} from './timing';
 
 export type RewindProps = {
@@ -81,8 +81,9 @@ const Chrome: React.FC<{title: string; accent: string; children: React.ReactNode
 	);
 };
 
-export const Rewind: React.FC<RewindProps> = ({stats, title, units, accent, hideRouteEnds, musicSrc}) => {
+export const Rewind: React.FC<RewindProps> = ({stats, title, units, hideRouteEnds, musicSrc, ...chosen}) => {
 	useFonts();
+	const accent = readableAccent(chosen.accent);
 	const {fps, durationInFrames} = useVideoConfig();
 
 	const route = useMemo(() => {

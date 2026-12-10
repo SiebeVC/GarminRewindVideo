@@ -8,6 +8,7 @@ import {BUILT_IN_MUSIC} from '../video/defaults';
 import {Rewind, type RewindProps} from '../video/Rewind';
 import {ACCENTS} from '../video/theme';
 import {DURATION_IN_FRAMES, FPS, HEIGHT, WIDTH} from '../video/timing';
+import {ColorPicker} from './ColorPicker';
 import {exportProblem, renderVideo} from './export';
 import type {WorkerMessage} from './import.worker';
 import {ShareFrame} from './ShareFrame';
@@ -32,7 +33,7 @@ export const App: React.FC = () => {
 	const [year, setYear] = useState(2026);
 	const [title, setTitle] = useState('Garmin Rewind');
 	const [units, setUnits] = useState<Units>('km');
-	const [accent, setAccent] = useState(ACCENTS[0]);
+	const [accent, setAccent] = useState(ACCENTS[0].toLowerCase());
 	const [hideRouteEnds, setHideRouteEnds] = useState(true);
 	const [maxHr, setMaxHr] = useState('');
 	const [music, setMusic] = useState<'built-in' | 'own' | 'none'>('built-in');
@@ -212,20 +213,7 @@ export const App: React.FC = () => {
 							<p className="hint">Only share videos with music you are allowed to use.</p>
 						</>
 					)}
-					<div className="row" role="radiogroup" aria-label="Accent colour">
-						{ACCENTS.map((color) => (
-							<button
-								key={color}
-								type="button"
-								role="radio"
-								aria-checked={color === accent}
-								aria-label={color}
-								className="swatch"
-								style={{background: color}}
-								onClick={() => setAccent(color)}
-							/>
-						))}
-					</div>
+					<ColorPicker value={accent} onChange={setAccent} />
 					<label className="check">
 						<input type="checkbox" checked={hideRouteEnds} onChange={(e) => setHideRouteEnds(e.target.checked)} />
 						Hide the first and last 500 m of the route
