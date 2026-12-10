@@ -18,6 +18,19 @@ export const dedupe = (activities: Activity[]) => {
 	return [...seen.values()].sort((a, b) => a.start - b.start);
 };
 
+/** Adds a further import to what was loaded before; the same activity still counts once. */
+export const mergeImports = (before: ImportResult | null, next: ImportResult): ImportResult => {
+	if (!before) return next;
+	const all = [...before.activities, ...next.activities];
+	const activities = dedupe(all);
+	return {
+		activities,
+		fitFiles: before.fitFiles + next.fitFiles,
+		damaged: before.damaged + next.damaged,
+		duplicates: before.duplicates + next.duplicates + (all.length - activities.length),
+	};
+};
+
 /** Reads files one at a time so a large export does not sit in memory at once. */
 export const importFiles = async (
 	sources: NamedSource[],

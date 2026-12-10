@@ -20,6 +20,8 @@ Under **About you** you can add your name, a photo, goals for the year and a goa
 
 The **All your routes** scene draws the GPS tracks that stay close together on one map; longer or further trips are left off and counted underneath. With **Hide where routes start and end** on, each track there loses a different 0.5 to 1.5 km at both ends (500 m on the single-route map). This does not hide where you live: where many tracks meet is still obvious, so think before sharing that scene publicly.
 
+You can select or drop several `.zip` files at once. Files added later are combined with the earlier ones, and an activity that appears twice counts once. **Remove my files** starts over.
+
 Until you choose files, the app shows a made-up athlete. The video then carries a see-through diagonal **Demo data** watermark, as do any frames or MP4s made from it.
 
 To share a single frame, pause the preview (or jump to a scene) under **Share a frame**, capture it, then share it or save the PNG.

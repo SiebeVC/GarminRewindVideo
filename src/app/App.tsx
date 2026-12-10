@@ -1,9 +1,10 @@
 import {Player, type PlayerRef} from '@remotion/player';
 import React, {useEffect, useMemo, useRef, useState} from 'react';
 import type {Units} from '../core/format';
+import {mergeImports} from '../core/import';
 import {sampleActivities} from '../core/sample';
 import {availableYears, computeStats} from '../core/stats';
-import type {Activity, ImportResult} from '../core/types';
+import type {ImportResult} from '../core/types';
 import {BUILT_IN_MUSIC, BUILT_IN_MUSIC_WITH_GOALS} from '../video/defaults';
 import {hasGoals} from '../video/personal';
 import {Rewind, type RewindProps} from '../video/Rewind';
@@ -28,8 +29,10 @@ const summary = ({fitFiles, activities, duplicates, damaged}: ImportResult) =>
 		.join(' · ');
 
 export const App: React.FC = () => {
-	const [activities, setActivities] = useState<Activity[]>(SAMPLE);
-	const [isSample, setIsSample] = useState(true);
+	// everything imported so far; null while the demo is shown
+	const [imported, setImported] = useState<ImportResult | null>(null);
+	const activities = imported?.activities ?? SAMPLE;
+	const isSample = imported === null;
 	const [status, setStatus] = useState('');
 	const [importing, setImporting] = useState(false);
 	const [year, setYear] = useState(2026);
@@ -98,13 +101,13 @@ export const App: React.FC = () => {
 			} else if (data.type === 'error') {
 				finish(`Could not read files: ${data.message}`);
 			} else if (!data.result.activities.length) {
-				finish(`No activities found. ${summary(data.result)}`);
+				finish(`No activities found in these files. ${summary(data.result)}`);
 			} else {
-				const found = availableYears(data.result.activities);
-				setActivities(data.result.activities);
-				setIsSample(false);
+				const all = mergeImports(imported, data.result);
+				const found = availableYears(all.activities);
+				setImported(all);
 				setYear(found.includes(year) ? year : found[0]);
-				finish(summary(data.result));
+				finish(summary(all));
 			}
 		};
 
@@ -123,9 +126,14 @@ export const App: React.FC = () => {
 		if (file) setOwnTrack({url: URL.createObjectURL(file), name: file.name});
 	};
 
+	const drop = (event: React.DragEvent) => {
+		// without this the browser would open the dropped file
+		event.preventDefault();
+		if (!busy) load([...event.dataTransfer.files]);
+	};
+
 	const useSample = () => {
-		setActivities(SAMPLE);
-		setIsSample(true);
+		setImported(null);
 		setYear(2026);
 		setStatus('');
 	};
@@ -150,7 +158,7 @@ export const App: React.FC = () => {
 	const busy = importing || rendering !== null;
 
 	return (
-		<main>
+		<main onDragOver={(event) => event.preventDefault()} onDrop={drop}>
 			<section className="panel">
 				<h1>Garmin Rewind</h1>
 				<p className="hint">Your files are read and rendered on this device. They are not uploaded.</p>
@@ -167,12 +175,15 @@ export const App: React.FC = () => {
 					</label>
 					{!isSample && (
 						<button type="button" onClick={useSample} disabled={busy}>
-							Back to demo
+							Remove my files
 						</button>
 					)}
 				</div>
 				<p className="status" role="status">
 					{status}
+				</p>
+				<p className="hint">
+					Pick several .zip or .fit files at once, or drop them on this page. Files you add later are combined with these.
 				</p>
 				{isSample && (
 					<p className="demo">

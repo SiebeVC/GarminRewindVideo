@@ -1,7 +1,7 @@
 import {zipSync} from 'fflate';
 import {describe, expect, it} from 'vitest';
 import {parseFit} from '../src/core/fit';
-import {importFiles} from '../src/core/import';
+import {importFiles, mergeImports} from '../src/core/import';
 import {sampleActivities} from '../src/core/sample';
 import {persona} from '../src/core/persona';
 import {computeStats} from '../src/core/stats';
@@ -73,6 +73,30 @@ describe('importFiles', () => {
 		expect(result.duplicates).toBe(1);
 		expect(result.damaged).toBe(2);
 		expect(result.fitFiles).toBe(4);
+	});
+});
+
+describe('several zip files', () => {
+	const first = buildFit({start: '2026-05-01T08:00:00Z'});
+	const second = buildFit({start: '2026-05-02T08:00:00Z'});
+	const third = buildFit({start: '2026-05-03T08:00:00Z'});
+
+	it('reads them in one go, past a broken one', async () => {
+		const result = await importFiles([
+			source('one.zip', zipSync({'a.fit': first})),
+			source('broken.zip', new Uint8Array(50)),
+			source('two.zip', zipSync({'a.fit': first, 'b.fit': second})),
+		]);
+		expect(result.activities).toHaveLength(2);
+		expect(result).toMatchObject({fitFiles: 3, damaged: 1, duplicates: 1});
+	});
+
+	it('combines a later upload with the earlier one', async () => {
+		const one = await importFiles([source('one.zip', zipSync({'a.fit': first, 'b.fit': second}))]);
+		const two = await importFiles([source('two.zip', zipSync({'b.fit': second, 'c.fit': third}))]);
+		const all = mergeImports(mergeImports(null, one), two);
+		expect(all.activities).toHaveLength(3);
+		expect(all).toMatchObject({fitFiles: 4, damaged: 0, duplicates: 1});
 	});
 });
 
