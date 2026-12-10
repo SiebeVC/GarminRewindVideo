@@ -37,9 +37,17 @@ Until you choose files, the app shows a made-up athlete. The video then carries 
 
 To share a single frame, pause the preview (or jump to a scene) under **Share a frame**, capture it, then share it or save the PNG.
 
-## Before publishing
+## Publishing on Vercel
 
-- Check that you qualify for Remotion's [free licence](https://remotion.dev/license). If you do, set `VITE_REMOTION_LICENSE_KEY=free-license`; otherwise use your company key.
-- Check Garmin's brand guidelines before using "Garmin" in a public name.
+`vercel.json` holds the build settings, so no setup is needed on Vercel's side.
+
+1. Check that you qualify for Remotion's [free licence](https://remotion.dev/license). If you do, add the environment variable `VITE_REMOTION_LICENSE_KEY` with the value `free-license` in the Vercel project; otherwise use your company key. It is built into the site, so redeploy after changing it.
+2. Import the GitHub repository at [vercel.com/new](https://vercel.com/new), or run `npx vercel` (preview) and `npx vercel --prod` (live).
+3. On the live address, load a few files and export once.
+
+Also before sharing the link:
+
+- Check Garmin's brand guidelines before using "Garmin" in a public name or web address.
+- Check that your Vercel plan allows your use; the free Hobby plan is meant for non-commercial projects.
 
 Architecture: [docs/arc42/architecture.md](docs/arc42/architecture.md)

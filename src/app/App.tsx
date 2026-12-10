@@ -292,6 +292,14 @@ export const App: React.FC = () => {
 				)}
 
 				<ShareFrame player={player} props={props} disabled={busy} />
+
+				<footer>
+					Not affiliated with or endorsed by Garmin. Your files stay on this device. Videos are made with{' '}
+					<a href="https://www.remotion.dev" target="_blank" rel="noreferrer">
+						Remotion
+					</a>
+					, which receives a usage event for each export.
+				</footer>
 			</section>
 
 			<section className="preview">

@@ -302,6 +302,17 @@ fieldset label.custom {
 	color: #a9aeb6;
 }
 
+footer {
+	margin-top: 32px;
+	font-size: 12px;
+	line-height: 1.6;
+	color: #8d929b;
+}
+
+footer a {
+	color: inherit;
+}
+
 progress {
 	width: 100%;
 	margin-top: 12px;

@@ -1,0 +1,9 @@
+# not needed to build the site
+.agents
+.claude
+docs
+tests
+*.fit
+*.zip
+.env
+.env.*
