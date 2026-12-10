@@ -1,0 +1,166 @@
+:root {
+	color-scheme: dark;
+	font-family: 'IBM Plex Mono', ui-monospace, monospace;
+	font-size: 14px;
+	background: #0b0b0e;
+	color: #f2f3ee;
+}
+
+body {
+	margin: 0;
+}
+
+main {
+	display: flex;
+	gap: 24px;
+	padding: 24px;
+	box-sizing: border-box;
+	height: 100vh;
+}
+
+.panel {
+	width: 340px;
+	flex-shrink: 0;
+	overflow-y: auto;
+}
+
+.preview {
+	flex: 1;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	min-width: 0;
+	min-height: 0;
+}
+
+h1 {
+	font-family: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+	margin: 0 0 8px;
+}
+
+h2 {
+	font-size: 12px;
+	text-transform: uppercase;
+	letter-spacing: 0.12em;
+	color: #c6f432;
+	margin: 28px 0 12px;
+}
+
+.hint,
+.status {
+	color: #a9aeb6;
+	line-height: 1.5;
+}
+
+.error {
+	color: #ff8a75;
+	line-height: 1.5;
+}
+
+.row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+button,
+.button {
+	font: inherit;
+	cursor: pointer;
+	display: inline-block;
+	padding: 9px 14px;
+	border-radius: 999px;
+	border: 1px solid #f2f3ee;
+	background: transparent;
+	color: #f2f3ee;
+	text-decoration: none;
+}
+
+.primary {
+	background: #c6f432;
+	border-color: #c6f432;
+	color: #14161b;
+}
+
+button:disabled {
+	opacity: 0.4;
+	cursor: default;
+}
+
+/* visually hidden, still reachable with the keyboard */
+.button input[type='file'] {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	opacity: 0;
+}
+
+.button:focus-within {
+	outline: 2px solid #4fd1e8;
+}
+
+fieldset {
+	border: 0;
+	padding: 0;
+	margin: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+fieldset label {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 12px;
+}
+
+fieldset label.check {
+	justify-content: flex-start;
+}
+
+select,
+input[type='text'],
+input[type='number'] {
+	font: inherit;
+	width: 170px;
+	box-sizing: border-box;
+	padding: 6px 8px;
+	border-radius: 6px;
+	border: 1px solid #2a2e36;
+	background: #14161b;
+	color: #f2f3ee;
+}
+
+.swatch {
+	width: 36px;
+	height: 36px;
+	padding: 0;
+	border: 2px solid transparent;
+}
+
+.swatch[aria-checked='true'] {
+	border-color: #f2f3ee;
+}
+
+progress {
+	width: 100%;
+	margin-top: 12px;
+	accent-color: #c6f432;
+}
+
+@media (max-width: 760px) {
+	main {
+		flex-direction: column;
+		height: auto;
+	}
+
+	.panel {
+		width: auto;
+	}
+
+	.preview {
+		height: 80vh;
+		flex: none;
+	}
+}
