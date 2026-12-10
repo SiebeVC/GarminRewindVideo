@@ -3,11 +3,13 @@ import React, {useMemo} from 'react';
 import {AbsoluteFill, Sequence, useCurrentFrame, useVideoConfig} from 'remotion';
 import type {Units} from '../core/format';
 import type {YearStats} from '../core/types';
+import {buildAtlas} from './atlas';
 import {useFonts} from './fonts';
 import {enter, progress} from './motion';
 import {hasGoals, possessive, type Personal} from './personal';
 import {projectRoute, trimRoute} from './route';
 import type {SceneProps} from './Scene';
+import {AllRoutes} from './scenes/atlas';
 import {Effort, Heart, Records} from './scenes/efforts';
 import {Calendar, Months, Split, Streak} from './scenes/rhythm';
 import {RouteMap, RouteStats} from './scenes/route';
@@ -112,6 +114,8 @@ export const Rewind: React.FC<RewindProps> = ({
 		return track.length > 1 ? projectRoute(track) : null;
 	}, [stats, hideRouteEnds]);
 
+	const atlas = useMemo(() => buildAtlas(stats.routes, hideRouteEnds), [stats, hideRouteEnds]);
+
 	const mapUnderEffort = route !== null && stats.routeActivity?.start === stats.effort.start;
 	const props: SceneProps = {stats, units, accent, title, personal};
 	const timeline = scenesFor(hasGoals(personal));
@@ -125,6 +129,7 @@ export const Rewind: React.FC<RewindProps> = ({
 		Calendar: <Calendar {...props} />,
 		Effort: <Effort {...props} hasMap={mapUnderEffort} />,
 		Route: <RouteStats {...props} hasMap={route !== null} trimmed={hideRouteEnds} />,
+		Atlas: <AllRoutes {...props} atlas={atlas} />,
 		Heart: <Heart {...props} />,
 		Records: <Records {...props} />,
 		Streak: <Streak {...props} />,

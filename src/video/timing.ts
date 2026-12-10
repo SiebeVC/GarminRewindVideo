@@ -16,6 +16,7 @@ const DURATIONS = [
 	['Calendar', 6.5],
 	['Effort', 6],
 	['Route', 6.5],
+	['Atlas', 6.5],
 	['Heart', 6],
 	['Records', 6.5],
 	['Streak', 6],

@@ -18,6 +18,8 @@ npm run build    # static site in dist/
 
 Under **About you** you can add your name, a photo, goals for the year and a goal for the next one; a goals scene appears when any goal is filled in. The video also names your athlete type. **Format** switches to a square video with a personal side panel.
 
+The **All your routes** scene draws the GPS tracks that stay close together on one map; longer or further trips are left off and counted underneath. With **Hide where routes start and end** on, each track there loses a different 0.5 to 1.5 km at both ends (500 m on the single-route map). This does not hide where you live: where many tracks meet is still obvious, so think before sharing that scene publicly.
+
 To share a single frame, pause the preview (or jump to a scene) under **Share a frame**, capture it, then share it or save the PNG.
 
 ## Before publishing

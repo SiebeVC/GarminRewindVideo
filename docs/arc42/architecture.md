@@ -189,12 +189,13 @@ flowchart LR
 | 6 | Calendar | 30.5 | Daily activity heatmap |
 | 7 | Effort | 37 | Longest activity by time |
 | 8 | Route | 43 | Animated GPS track |
-| 9 | Heart | 49.5 | Time in 5 HR zones |
-| 10 | Records | 55.5 | Personal bests |
-| 11 | Streak | 62 | Longest streak, busiest week |
-| 12 | Goals | 68 | Progress on the viewer's goals; only when a goal is set |
-| 13 | Persona | 74 (68 without goals) | Athlete type from training habits |
-| 14 | Outro | 80 to 86.5 (74 to 80.5 without goals) | Summary card |
+| 9 | All routes | 49.5 | The GPS tracks that stay close together, on one map |
+| 10 | Heart | 56 | Time in 5 HR zones |
+| 11 | Records | 62 | Personal bests |
+| 12 | Streak | 68.5 | Longest streak, busiest week |
+| 13 | Goals | 74.5 | Progress on the viewer's goals; only when a goal is set |
+| 14 | Persona | 80.5 (74.5 without goals) | Athlete type from training habits |
+| 15 | Outro | 86.5 to 93 (80.5 to 87 without goals) | Summary card |
 
 **Determinism.** Every animated value depends only on the frame number. Sample data uses a seeded random generator.
 
@@ -207,6 +208,8 @@ flowchart LR
 **Privacy.** FIT content stays in memory and is not stored or sent. No analytics on activity data.
 
 **Personal details.** Name, photo and goals are optional, held in memory only and drawn into the video. The square format places the vertical story beside a side panel.
+
+**Route privacy.** With hiding on, the single-route map loses 500 m at both ends and each track on the all-routes map a different 0.5 to 1.5 km, which blurs any circle around a shared start. It does not hide the neighbourhood: where tracks converge stays obvious.
 
 **Fonts.** Fonts are self-hosted through `@fontsource` packages.
 

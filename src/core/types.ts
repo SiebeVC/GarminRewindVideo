@@ -67,6 +67,8 @@ export type YearStats = {
 	effort: Highlight;
 	/** The activity whose GPS track is drawn. It can differ from `effort`. */
 	routeActivity: (Highlight & {points: LatLng[]}) | null;
+	/** every GPS track of the year, oldest first, thinned out */
+	routes: LatLng[][];
 	/** hours in zones 1 to 5 */
 	zones: number[];
 	zonesEstimated: boolean;

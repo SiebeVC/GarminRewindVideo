@@ -7,6 +7,7 @@ import {persona} from '../src/core/persona';
 import {computeStats} from '../src/core/stats';
 import type {Activity} from '../src/core/types';
 import {hasGoals, NOBODY} from '../src/video/personal';
+import {buildAtlas, MAP_HEIGHT} from '../src/video/atlas';
 import {partialRoute, projectRoute, trimRoute} from '../src/video/route';
 import {scenesFor} from '../src/video/timing';
 import {buildFit} from './fitBuilder';
@@ -163,5 +164,33 @@ describe('personal', () => {
 		expect(hasGoals({...NOBODY, goals: {...NOBODY.goals, run: 1000}})).toBe(true);
 		expect(scenesFor(true)).toHaveLength(scenesFor(false).length + 1);
 		expect(scenesFor(true).every((s) => Number.isInteger(s.start * 2))).toBe(true);
+	});
+});
+
+describe('atlas', () => {
+	const track = (lat: number, lng: number): [number, number][] =>
+		Array.from({length: 100}, (_, i) => [lat + i / 1000, lng]);
+
+	it('maps the busiest area and counts the tracks elsewhere', () => {
+		const atlas = buildAtlas([track(40, 10), track(51, 3.7), track(51.05, 3.75)], false);
+		expect(atlas.tracks).toHaveLength(2);
+		expect(atlas.elsewhere).toBe(1);
+	});
+
+	it('leaves out long trips and fills the map with the rest', () => {
+		const long = Array.from({length: 10}, (_, i): [number, number] => [51 + i / 10, 3.7]);
+		const atlas = buildAtlas([...Array.from({length: 12}, () => track(51, 3.7)), long], false);
+		expect(atlas.tracks).toHaveLength(12);
+		expect(atlas.elsewhere).toBe(1);
+		const ys = atlas.tracks.flat().map((p) => p[1]);
+		expect(Math.min(...ys)).toBeGreaterThanOrEqual(0);
+		expect(Math.max(...ys)).toBeLessThanOrEqual(MAP_HEIGHT);
+		expect(Math.max(...ys) - Math.min(...ys)).toBeGreaterThan(MAP_HEIGHT * 0.9);
+	});
+
+	it('cuts a different length off each track when hiding route ends', () => {
+		const [a, b] = buildAtlas([track(51, 3.7), track(51, 3.7)], true).tracks;
+		expect(a.length).toBeLessThan(100);
+		expect(b.length).toBeLessThan(a.length);
 	});
 });

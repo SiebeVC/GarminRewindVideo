@@ -237,7 +237,7 @@ export const App: React.FC = () => {
 					</label>
 					<label className="check">
 						<input type="checkbox" checked={hideRouteEnds} onChange={(e) => setHideRouteEnds(e.target.checked)} />
-						Hide the first and last 500 m of the route
+						Hide where routes start and end
 					</label>
 				</fieldset>
 

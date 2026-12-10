@@ -23,6 +23,34 @@ const sampleRoute = (r: () => number): LatLng[] => {
 	});
 };
 
+const HOME: LatLng = [51.05, 3.72];
+
+/** A made-up loop from home that turns corners like a route over streets, about `size` metres across. */
+const favouriteLoop = (r: () => number, bearing: number, size: number): LatLng[] => {
+	const degrees = size / 111000;
+	// corners as [outwards, sideways], clockwise from the front door and back
+	const shape = [[0, 0], [0.3, -0.22], [0.65, -0.35], [1, -0.1], [0.9, 0.3], [0.55, 0.25], [0.3, 0.4], [0, 0]];
+	const corners = shape.map(([out, side], i) => {
+		const jitter = () => (i === 0 || i === shape.length - 1 ? 0 : (r() - 0.5) * 0.2);
+		const u = (out + jitter()) * degrees;
+		const v = (side + jitter()) * degrees;
+		return [
+			HOME[0] + u * Math.sin(bearing) + v * Math.cos(bearing),
+			HOME[1] + (u * Math.cos(bearing) - v * Math.sin(bearing)) * 1.59,
+		];
+	});
+
+	return corners.slice(1).flatMap((to, i) => {
+		const from = corners[i];
+		const bend = [from[0] + (r() - 0.5) * degrees * 0.12, to[1] + (r() - 0.5) * degrees * 0.12];
+		return Array.from({length: 24}, (_, j): LatLng => {
+			const t = j / 23;
+			const [a, b, s] = t < 0.5 ? [from, bend, t * 2] : [bend, to, t * 2 - 1];
+			return [a[0] + (b[0] - a[0]) * s, a[1] + (b[1] - a[1]) * s];
+		});
+	});
+};
+
 export const sampleActivities = (): Activity[] => {
 	const r = rng(2026);
 	const activities: Activity[] = [];
@@ -93,6 +121,19 @@ export const sampleActivities = (): Activity[] => {
 		{start: Date.UTC(2026, 5, 13, 8), type: 'ride', distance: 162400, timerTime: 20892, ascent: 2140, kcal: 4310, avgHr: 139, maxHr: 178, route: sampleRoute(r)},
 		{start: Date.UTC(2026, 9, 4, 10), type: 'run', distance: 10000, timerTime: 2591, ascent: 22, kcal: 690, avgHr: 172, maxHr: 191},
 	);
+
+	// a generator of their own, so the tracks do not change the sample's numbers.
+	// Like most people, the sample athlete repeats a few favourite routes.
+	const tracks = rng(7);
+	const loops = [0.3, 1.7, 2.9, 4.1, 5.4].map((bearing, i) => favouriteLoop(tracks, bearing, 3500 + i * 600));
+	const rides = [1, 3.6, 5.9].map((bearing) => favouriteLoop(tracks, bearing, 14000));
+	for (const a of activities) {
+		if (a.route || a.type === 'swim' || a.type === 'other') continue;
+		const choice = a.type === 'ride' ? rides : loops;
+		const route = choice[Math.floor(tracks() * choice.length)];
+		// no two recordings of the same road are identical
+		a.route = route.map(([lat, lng]): LatLng => [lat + (tracks() - 0.5) * 0.0003, lng + (tracks() - 0.5) * 0.0004]);
+	}
 
 	return activities.sort((a, b) => a.start - b.start);
 };

@@ -1,6 +1,12 @@
-import type {Activity, Highlight, PersonalBest, Sport, YearStats} from './types';
+import type {Activity, Highlight, LatLng, PersonalBest, Sport, YearStats} from './types';
 
 const DAY = 86400000;
+
+/** At most `limit` points, keeping both ends. */
+const thin = (points: LatLng[], limit: number) =>
+	points.length <= limit
+		? points
+		: Array.from({length: limit}, (_, i) => points[Math.round((i * (points.length - 1)) / (limit - 1))]);
 
 const dayStart = (t: number) => Math.floor(t / DAY) * DAY;
 
@@ -164,6 +170,7 @@ export const computeStats = (
 		bests,
 		effort: highlight(effort),
 		routeActivity: routed?.route ? {...highlight(routed), points: routed.route} : null,
+		routes: activities.flatMap((a) => (a.route ? [thin(a.route, 150)] : [])),
 		...heartZones(activities, maxHrOverride),
 	};
 };

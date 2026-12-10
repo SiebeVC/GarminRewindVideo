@@ -1,6 +1,6 @@
 import type {LatLng} from '../core/types';
 
-const metres = (a: LatLng, b: LatLng) => {
+export const metres = (a: LatLng, b: LatLng) => {
 	const rad = Math.PI / 180;
 	const x = (b[1] - a[1]) * rad * Math.cos(((a[0] + b[0]) / 2) * rad);
 	const y = (b[0] - a[0]) * rad;
