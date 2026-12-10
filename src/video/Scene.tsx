@@ -4,12 +4,14 @@ import type {Units} from '../core/format';
 import type {YearStats} from '../core/types';
 import {enter, leave} from './motion';
 import {MONO} from './theme';
+import {PACE} from './timing';
 
 export type SceneProps = {stats: YearStats; units: Units; accent: string; title: string};
 
-type Clock = {t: number; duration: number};
+/** `t` drives the entrances and is slowed down; `time` is real seconds, for things that keep moving. */
+type Clock = {t: number; time: number};
 
-/** Gives a scene its own time in seconds, and the shared entrance and exit. */
+/** Gives a scene its own clock, and the shared entrance and exit. */
 export const Scene: React.FC<{
 	color: string;
 	center?: boolean;
@@ -17,10 +19,10 @@ export const Scene: React.FC<{
 }> = ({color, center, children}) => {
 	const frame = useCurrentFrame();
 	const {fps, durationInFrames} = useVideoConfig();
-	const t = frame / fps;
-	const duration = durationInFrames / fps;
+	const time = frame / fps;
+	const t = time / PACE;
 	const into = enter(t, 0, 0.7);
-	const out = leave(t, duration);
+	const out = leave(time, durationInFrames / fps);
 
 	return (
 		<AbsoluteFill
@@ -34,7 +36,7 @@ export const Scene: React.FC<{
 				translate: `0px ${(1 - into) * 70 - out * 70}px`,
 			}}
 		>
-			{children({t, duration})}
+			{children({t, time})}
 		</AbsoluteFill>
 	);
 };

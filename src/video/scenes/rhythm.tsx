@@ -1,5 +1,6 @@
 import React from 'react';
 import {formatDate, formatNumber, MONTHS, MONTHS_LONG} from '../../core/format';
+import {Athlete, Crossing} from '../athletes';
 import {draw, enter, pop, rise} from '../motion';
 import {Label, Scene, type SceneProps} from '../Scene';
 import {BRIGHT, DARK, INK, LINE, mix, MONO, MUTE, SOFT, SPORT_LABEL, sportColor} from '../theme';
@@ -75,7 +76,7 @@ export const Months: React.FC<SceneProps> = ({stats, accent}) => (
 
 export const Split: React.FC<SceneProps> = ({stats, accent}) => (
 	<Scene color={INK}>
-		{({t}) => {
+		{({t, time}) => {
 			const top = stats.split[0];
 			return (
 				<>
@@ -94,6 +95,7 @@ export const Split: React.FC<SceneProps> = ({stats, accent}) => (
 								key={s.sport}
 								style={{
 									...rise(enter(t, 1.1 + i * 0.16), 40),
+									position: 'relative',
 									display: 'flex',
 									alignItems: 'baseline',
 									gap: 24,
@@ -118,6 +120,9 @@ export const Split: React.FC<SceneProps> = ({stats, accent}) => (
 										{formatNumber(s.hours)} h · {s.sessions} sessions
 									</span>
 								</span>
+								<div style={{position: 'absolute', right: 0, top: 36}}>
+									<Athlete kind={s.sport} color={sportColor(s.sport, accent)} size={140} time={time} />
+								</div>
 							</div>
 						))}
 					</div>
@@ -191,11 +196,12 @@ export const Calendar: React.FC<SceneProps> = ({stats, accent}) => (
 
 export const Streak: React.FC<SceneProps> = ({stats}) => (
 	<Scene color={DARK} center>
-		{({t}) => {
+		{({t, time}) => {
 			const {days, from, to} = stats.streak;
 			const cells = Math.min(days, 60);
 			return (
 				<div style={{display: 'flex', flexDirection: 'column', gap: 24}}>
+					<Crossing kind="run" color={DARK} top={1580} size={280} time={time} from={0.3} duration={5.4} />
 					<Label color={DARK}>Longest streak</Label>
 					<div style={{display: 'flex', alignItems: 'baseline', gap: 24}}>
 						<span style={{fontSize: 400, fontWeight: 800, lineHeight: 0.8, letterSpacing: '-0.06em', marginLeft: -14}}>

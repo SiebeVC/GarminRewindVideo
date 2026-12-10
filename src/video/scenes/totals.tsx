@@ -1,13 +1,16 @@
 import React from 'react';
 import {distanceUnit, formatNumber, heightLabel, heightUnit} from '../../core/format';
+import {Athlete, Crossing} from '../athletes';
 import {draw, enter, pop, rise} from '../motion';
 import {Label, Scene, type SceneProps} from '../Scene';
 import {DARK, INK, LINE, MONO, MUTE, SOFT} from '../theme';
 
 export const Intro: React.FC<SceneProps> = ({stats, accent, title}) => (
 	<Scene color={INK} center>
-		{({t}) => (
+		{({t, time}) => (
 			<div style={{display: 'flex', flexDirection: 'column', gap: 40}}>
+				<Crossing kind="ride" color={SOFT} top={250} size={220} time={time} from={1.8} duration={3.8} opacity={0.35} />
+				<Crossing kind="run" color={accent} top={1470} size={340} time={time} from={0.4} duration={5} />
 				<div style={rise(enter(t, 0.2))}>
 					<Label color={accent}>Your year in sport</Label>
 				</div>
@@ -55,8 +58,9 @@ export const Intro: React.FC<SceneProps> = ({stats, accent, title}) => (
 
 export const Distance: React.FC<SceneProps> = ({stats, units}) => (
 	<Scene color={DARK} center>
-		{({t}) => (
+		{({t, time}) => (
 			<div style={{display: 'flex', flexDirection: 'column', gap: 24}}>
+				<Crossing kind="ride" color={DARK} top={1500} size={320} time={time} from={0.3} duration={5.4} />
 				<Label color={DARK}>You covered</Label>
 				<div style={{fontSize: 300, fontWeight: 800, lineHeight: 0.85, letterSpacing: '-0.06em', marginLeft: -10}}>
 					{formatNumber((stats.distance / distanceUnit(units)) * draw(t, 0.3, 2))}
@@ -80,14 +84,22 @@ const EVEREST = 8849;
 
 export const Climb: React.FC<SceneProps> = ({stats, units, accent}) => (
 	<Scene color={INK}>
-		{({t}) => {
+		{({t, time}) => {
 			const c = draw(t, 0.3, 2.2);
+			const walked = draw(time, 0.5, 5);
 			const everests = stats.ascent / EVEREST;
 			const top = Math.max(1, Math.ceil(everests));
 			const step = Math.ceil(top / 12);
 			const marks = Array.from({length: Math.floor(top / step)}, (_, i) => (i + 1) * step);
 			return (
 				<div style={{display: 'flex', gap: 40}}>
+					<svg width={700} height={500} viewBox="0 0 700 500" style={{position: 'absolute', left: 0, top: 1360}}>
+						<path d="M0 500L470 80L540 150L590 120L700 260L700 500Z" fill={LINE} />
+						<path d="M418 126L470 80L540 150L508 140L486 164L462 132Z" fill={INK} />
+					</svg>
+					<div style={{position: 'absolute', left: 20 + walked * 340 - 100, top: 1360 + 500 - walked * 304 - 192}}>
+						<Athlete kind="hike" color={accent} size={200} time={time} />
+					</div>
 					<div style={{display: 'flex', flexDirection: 'column', gap: 24, paddingTop: 80, flex: 1}}>
 						<Label color={accent}>You climbed</Label>
 						<div style={{fontSize: 200, fontWeight: 800, lineHeight: 0.85, letterSpacing: '-0.05em'}}>
@@ -138,7 +150,7 @@ export const Climb: React.FC<SceneProps> = ({stats, units, accent}) => (
 
 export const Outro: React.FC<SceneProps> = ({stats, units, accent, title}) => (
 	<Scene color={INK}>
-		{({t}) => {
+		{({t, time}) => {
 			const cells = [
 				[formatNumber(stats.distance / distanceUnit(units)), units],
 				[formatNumber(stats.timerTime / 3600), 'hours'],
@@ -149,6 +161,9 @@ export const Outro: React.FC<SceneProps> = ({stats, units, accent, title}) => (
 			];
 			return (
 				<>
+					<Crossing kind="run" color={accent} top={1600} size={230} time={time} from={0.2} duration={3.6} />
+					<Crossing kind="ride" color={INK} top={1600} size={230} time={time} from={1.5} duration={3.6} />
+					<Crossing kind="hike" color={MUTE} top={1600} size={230} time={time} from={2.8} duration={3.6} />
 					<div style={{...rise(enter(t, 0.1)), display: 'flex', alignItems: 'baseline', justifyContent: 'space-between'}}>
 						<span style={{fontSize: 80, fontWeight: 800, letterSpacing: '-0.05em', lineHeight: 0.9}}>{title}</span>
 						<span style={{fontSize: 120, fontWeight: 800, letterSpacing: '-0.05em', lineHeight: 0.9, color: accent}}>

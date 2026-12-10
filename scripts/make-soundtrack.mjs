@@ -4,11 +4,11 @@ import {execSync} from 'node:child_process';
 import {rmSync, writeFileSync} from 'node:fs';
 
 const RATE = 44100;
-const LENGTH = 56.5;
+const LENGTH = 74.5;
 const BEAT = 0.5;
-const CUTS = [0, 4.5, 9, 13.5, 18.5, 23, 28, 32.5, 37.5, 42, 47, 51.5];
-const HEART = [37.5, 42];
-const OUTRO = 51.5;
+const CUTS = [0, 6, 12, 18, 24.5, 30.5, 37, 43, 49.5, 55.5, 62, 68];
+const HEART = [49.5, 55.5];
+const OUTRO = 68;
 
 const samples = Math.round(RATE * LENGTH);
 const left = new Float32Array(samples);

@@ -177,22 +177,22 @@ flowchart LR
 
 ## 8. Crosscutting Concepts
 
-**Scene plan.** Start times are approximate, read from the design's timeline. Take exact values from the `.dc.html` file.
+**Scene plan.** The order follows the design's timeline; the video runs slower than the design, with start times on the beats of the soundtrack. Animated silhouettes (`src/video/athletes.tsx`) move through the scenes.
 
 | # | Scene | Start (s) | Shows |
 |:-:|---|:-:|---|
 | 1 | Intro | 0 | Year, title, active days |
-| 2 | Distance | 4.5 | Distance, hours, marathon equivalent |
-| 3 | Climb | 9 | Ascent compared with Everest |
-| 4 | Months | 13.5 | Hours per month by sport |
-| 5 | Split | 18.5 | Share per sport |
-| 6 | Calendar | 23 | Daily activity heatmap |
-| 7 | Effort | 28 | Longest activity by time |
-| 8 | Route | 32.5 | Animated GPS track |
-| 9 | Heart | 37.5 | Time in 5 HR zones |
-| 10 | Records | 42 | Personal bests |
-| 11 | Streak | 47 | Longest streak, busiest week |
-| 12 | Outro | 51.5 to about 56.5 | Summary card |
+| 2 | Distance | 6 | Distance, hours, marathon equivalent |
+| 3 | Climb | 12 | Ascent compared with Everest |
+| 4 | Months | 18 | Hours per month by sport |
+| 5 | Split | 24.5 | Share per sport |
+| 6 | Calendar | 30.5 | Daily activity heatmap |
+| 7 | Effort | 37 | Longest activity by time |
+| 8 | Route | 43 | Animated GPS track |
+| 9 | Heart | 49.5 | Time in 5 HR zones |
+| 10 | Records | 55.5 | Personal bests |
+| 11 | Streak | 62 | Longest streak, busiest week |
+| 12 | Outro | 68 to 74.5 | Summary card |
 
 **Determinism.** Every animated value depends only on the frame number. Sample data uses a seeded random generator.
 
@@ -257,7 +257,7 @@ flowchart LR
 
 | ID | Risk | Priority | Mitigation |
 |---|---|:-:|---|
-| R-01 | Rendering about 1,700 frames (at 30 fps) at 1080×1920 may miss the 5-minute goal on slower devices (ADR-001, QS-03). | High | Measured once: 162 to 168 s for the sample video in headless Chrome on the development PC. Slower devices are untested. |
+| R-01 | Rendering about 2,200 frames (at 30 fps) at 1080×1920 may miss the 5-minute goal on slower devices (ADR-001, QS-03). | High | The 74.5 s sample video took 222 s once in headless Chrome on the development PC. Slower devices are untested. |
 | R-02 | The design uses styles not listed as supported by the web renderer: `vectorEffect`, `strokeDashoffset`, `fontVariantNumeric`, `textWrap`, repeating gradient backgrounds, and possibly CSS grid. | High | Handled: flex layouts and computed SVG paths replace these styles. Checked in an export in Chrome only; Firefox and Safari are untested. |
 | R-03 | Large exports may exhaust browser memory because all files are read at once. | Medium | Process files one at a time in the worker. |
 | R-04 | A shared route map can reveal where the user lives. | Medium | The first and last 500 m are hidden by default. A route that passes home midway still shows it. |

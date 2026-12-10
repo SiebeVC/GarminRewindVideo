@@ -5,13 +5,13 @@ import {draw, enter, leave, progress, rise} from '../motion';
 import {partialRoute, toPath, type Projected} from '../route';
 import {Label, Scene, type SceneProps} from '../Scene';
 import {DARK, INK, mix, MONO, MUTE} from '../theme';
-import {SCENES, type SceneName} from '../timing';
+import {PACE, SCENES, type SceneName} from '../timing';
 
 const scene = (name: SceneName) => SCENES.find((s) => s.name === name)!;
 const headline = {fontSize: 76, fontWeight: 800, lineHeight: 1, letterSpacing: '-0.03em'} as const;
 
 /** Position of the moving dot, with t in seconds since the start of "Route". */
-const dotProgress = (t: number) => draw(t, 1, scene('Route').duration - 1.6);
+const dotProgress = (t: number) => draw(t, 1.3, scene('Route').duration - 2.2);
 
 export const RouteStats: React.FC<SceneProps & {trimmed: boolean; hasMap: boolean}> = ({
 	stats,
@@ -21,7 +21,7 @@ export const RouteStats: React.FC<SceneProps & {trimmed: boolean; hasMap: boolea
 	hasMap,
 }) => (
 	<Scene color={INK}>
-		{({t}) => {
+		{({t, time}) => {
 			const activity = stats.routeActivity;
 			if (!activity || !hasMap) {
 				return (
@@ -33,7 +33,7 @@ export const RouteStats: React.FC<SceneProps & {trimmed: boolean; hasMap: boolea
 			}
 
 			const dist = activity.distance / distanceUnit(units);
-			const p = dotProgress(t);
+			const p = dotProgress(time);
 			return (
 				<>
 					<Label color={accent}>The route · {formatDate(activity.start)}</Label>
@@ -84,10 +84,10 @@ export const RouteMap: React.FC<{route: Projected; accent: string; withEffort: b
 	const end = own.start + own.duration;
 	if (t < (withEffort ? effort.start : own.start) || t >= end) return null;
 
-	const into = enter(t, withEffort ? effort.start + 1.2 : own.start, 0.7);
-	const grow = withEffort ? draw(t, own.start - 0.1, 1) : 1;
+	const into = enter(t, withEffort ? effort.start + 1.2 * PACE : own.start, 0.7 * PACE);
+	const grow = withEffort ? draw(t, own.start - 0.1, PACE) : 1;
 	const rect = {left: 84, top: 1170 - grow * 730, width: 912, height: 520 + grow * 560};
-	const drawn = withEffort ? draw(t, effort.start + 1.4, 2.2) : draw(t, own.start + 0.2, 1.5);
+	const drawn = withEffort ? draw(t, effort.start + 1.4 * PACE, 2.2 * PACE) : draw(t, own.start + 0.2, 1.5 * PACE);
 	const dot = partialRoute(route, dotProgress(t - own.start)).at(-1)!;
 	// stroke widths are meant in screen pixels
 	const px = 1000 / Math.min(rect.width, rect.height);
@@ -131,7 +131,7 @@ export const RouteMap: React.FC<{route: Projected; accent: string; withEffort: b
 							<circle cx={route.points[0][0]} cy={route.points[0][1]} r={12} fill={INK} />
 						</>
 					)}
-					{t >= own.start + 0.9 && (
+					{t >= own.start + 1.2 && (
 						<>
 							<circle cx={dot[0]} cy={dot[1]} r={26} fill={accent} opacity={0.3} />
 							<circle cx={dot[0]} cy={dot[1]} r={13} fill={INK} stroke={DARK} strokeWidth={4} />

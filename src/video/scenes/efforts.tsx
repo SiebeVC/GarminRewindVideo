@@ -10,6 +10,7 @@ import {
 	type Units,
 } from '../../core/format';
 import type {PersonalBest} from '../../core/types';
+import {Crossing, Pulse} from '../athletes';
 import {draw, enter, pop, rise} from '../motion';
 import {Label, Scene, type SceneProps} from '../Scene';
 import {BRIGHT, DARK, INK, LINE, mix, MONO, MUTE, SPORT_LABEL} from '../theme';
@@ -85,7 +86,7 @@ const ZONE_NAMES = ['Easy', 'Endurance', 'Tempo', 'Threshold', 'Max'];
 
 export const Heart: React.FC<SceneProps> = ({stats, accent}) => (
 	<Scene color={INK}>
-		{({t}) => {
+		{({t, time}) => {
 			const colors = ['#7FA8C9', '#6FC3A0', accent, '#FFB547', '#FF5F4A'];
 			const total = stats.zones.reduce((a, b) => a + b, 0);
 			const max = Math.max(...stats.zones) || 1;
@@ -100,6 +101,7 @@ export const Heart: React.FC<SceneProps> = ({stats, accent}) => (
 
 			return (
 				<>
+					<Pulse color="#FF5F4A" top={1670} time={time} />
 					<Label color={accent}>Heart rate zones{stats.zonesEstimated ? ' · partly estimated' : ''}</Label>
 					<div style={{...headline, fontSize: 96}}>
 						<span style={{color: '#FF5F4A'}}>
@@ -157,8 +159,9 @@ const describe = (best: PersonalBest, units: Units) => {
 
 export const Records: React.FC<SceneProps> = ({stats, units, accent}) => (
 	<Scene color={INK}>
-		{({t}) => (
+		{({t, time}) => (
 			<>
+				<Crossing kind="swim" color="#4FD1E8" top={1650} size={230} time={time} from={0.5} duration={6} />
 				<Label color={accent}>Personal bests</Label>
 				<div style={{...headline, fontSize: 110, letterSpacing: '-0.04em'}}>New year, new numbers.</div>
 				<div style={{display: 'flex', flexDirection: 'column', gap: 28, marginTop: 50}}>
