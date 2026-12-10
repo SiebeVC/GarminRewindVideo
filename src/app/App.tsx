@@ -6,7 +6,7 @@ import {availableYears, computeStats} from '../core/stats';
 import type {Activity, ImportResult} from '../core/types';
 import {BUILT_IN_MUSIC} from '../video/defaults';
 import {Rewind, type RewindProps} from '../video/Rewind';
-import {ACCENTS} from '../video/theme';
+import {ACCENTS, readableAccent} from '../video/theme';
 import {DURATION_IN_FRAMES, FPS, HEIGHT, WIDTH} from '../video/timing';
 import {ColorPicker} from './ColorPicker';
 import {exportProblem, renderVideo} from './export';
@@ -59,6 +59,9 @@ export const App: React.FC = () => {
 	);
 
 	const withSound = musicSrc !== null;
+	// the page takes the colour of the video
+	useEffect(() => document.documentElement.style.setProperty('--accent', readableAccent(accent)), [accent]);
+
 	useEffect(() => {
 		exportProblem(withSound).then(setProblem, (err) => setProblem(String(err)));
 	}, [withSound]);
