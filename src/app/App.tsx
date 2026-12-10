@@ -30,7 +30,7 @@ const summary = ({fitFiles, activities, duplicates, damaged}: ImportResult) =>
 export const App: React.FC = () => {
 	const [activities, setActivities] = useState<Activity[]>(SAMPLE);
 	const [isSample, setIsSample] = useState(true);
-	const [status, setStatus] = useState('Showing sample data');
+	const [status, setStatus] = useState('');
 	const [importing, setImporting] = useState(false);
 	const [year, setYear] = useState(2026);
 	const [title, setTitle] = useState('Garmin Rewind');
@@ -62,8 +62,8 @@ export const App: React.FC = () => {
 	const size = sizeOf(format);
 
 	const props = useMemo<RewindProps | null>(
-		() => (stats ? {stats, title, units, accent, hideRouteEnds, musicSrc, personal, format} : null),
-		[stats, title, units, accent, hideRouteEnds, musicSrc, personal, format],
+		() => (stats ? {stats, title, units, accent, hideRouteEnds, musicSrc, personal, format, demo: isSample} : null),
+		[stats, title, units, accent, hideRouteEnds, musicSrc, personal, format, isSample],
 	);
 
 	const withSound = musicSrc !== null;
@@ -127,7 +127,7 @@ export const App: React.FC = () => {
 		setActivities(SAMPLE);
 		setIsSample(true);
 		setYear(2026);
-		setStatus('Showing sample data');
+		setStatus('');
 	};
 
 	const startExport = async () => {
@@ -167,13 +167,19 @@ export const App: React.FC = () => {
 					</label>
 					{!isSample && (
 						<button type="button" onClick={useSample} disabled={busy}>
-							Sample
+							Back to demo
 						</button>
 					)}
 				</div>
 				<p className="status" role="status">
 					{status}
 				</p>
+				{isSample && (
+					<p className="demo">
+						<strong>You are looking at demo data.</strong> These numbers and routes are made up. Choose your files to see
+						your own year.
+					</p>
+				)}
 
 				<h2>2. About you</h2>
 				<PersonalFields answers={answers} onChange={setAnswers} units={units} year={year} disabled={busy} />
@@ -247,7 +253,7 @@ export const App: React.FC = () => {
 				) : (
 					<div className="row">
 						<button type="button" className="primary" onClick={startExport} disabled={busy || !props}>
-							Create video
+							{isSample ? 'Create demo video' : 'Create video'}
 						</button>
 						{rendering !== null && (
 							<button type="button" onClick={() => abort.current?.abort()}>
@@ -265,7 +271,7 @@ export const App: React.FC = () => {
 				{exportError && <p className="error">Export failed: {exportError}</p>}
 				{video && (
 					<p className="status">
-						<a className="button primary" href={video.url} download={`rewind-${year}${format === 'square' ? '-square' : ''}.mp4`}>
+						<a className="button primary" href={video.url} download={`rewind-${year}${format === 'square' ? '-square' : ''}${isSample ? '-demo' : ''}.mp4`}>
 							Download MP4
 						</a>{' '}
 						{(video.size / 1e6).toFixed(1)} MB, made in {Math.round(video.seconds)} s

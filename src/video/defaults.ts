@@ -18,4 +18,5 @@ export const defaultProps: RewindProps = {
 	musicSrc: BUILT_IN_MUSIC,
 	personal: NOBODY,
 	format: 'vertical',
+	demo: true,
 };

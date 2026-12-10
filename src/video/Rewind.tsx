@@ -30,11 +30,39 @@ export type RewindProps = {
 	musicSrc: string | null;
 	personal: Personal;
 	format: 'vertical' | 'square';
+	/** the made-up sample year: say so on screen, so a shared video cannot pass for real */
+	demo: boolean;
 };
 
 const ACCENT_BACKGROUND: SceneName[] = ['Distance', 'Streak'];
 const ROUTE_TRIM_METRES = 500;
 const MUSIC_FADE_SECONDS = 2;
+
+/** A see-through "Demo data" across the whole picture, corner to corner. */
+const Watermark: React.FC = () => {
+	const {width, height} = useVideoConfig();
+
+	return (
+		<AbsoluteFill style={{justifyContent: 'center', alignItems: 'center', overflow: 'hidden'}}>
+			<div
+				style={{
+					rotate: `${-(Math.atan2(height, width) * 180) / Math.PI}deg`,
+					whiteSpace: 'nowrap',
+					fontFamily: SANS,
+					fontSize: Math.hypot(width, height) * 0.12,
+					fontWeight: 800,
+					letterSpacing: '0.04em',
+					textTransform: 'uppercase',
+					// mid grey shows on the dark scenes and on the coloured ones
+					color: '#808080',
+					opacity: 0.35,
+				}}
+			>
+				Demo data
+			</div>
+		</AbsoluteFill>
+	);
+};
 
 /** Story-style progress bars and header, cross-fading between scene colours. */
 const Chrome: React.FC<{title: string; accent: string; scenes: SceneTime[]; children: React.ReactNode}> = ({
@@ -101,6 +129,7 @@ export const Rewind: React.FC<RewindProps> = ({
 	musicSrc,
 	personal,
 	format,
+	demo,
 	...chosen
 }) => {
 	useFonts();
@@ -169,6 +198,7 @@ export const Rewind: React.FC<RewindProps> = ({
 			) : (
 				story
 			)}
+			{demo && <Watermark />}
 			{musicSrc && (
 				// a shorter track of the visitor's own repeats; a longer one fades out with the video
 				<Audio
