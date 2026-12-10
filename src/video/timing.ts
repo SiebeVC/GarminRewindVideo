@@ -47,3 +47,25 @@ export const secondsFor = (withGoals: boolean) => {
 };
 
 export const framesFor = (withGoals: boolean) => Math.round(secondsFor(withGoals) * FPS);
+
+/** Something that pops or fades in is seen shortly after its start. Takes the pop() or enter() call. */
+const shown = (start: number, duration = 0.6) => start + 0.25 * duration;
+
+const series = (count: number, time: (i: number) => number) => Array.from({length: count}, (_, i) => time(i));
+
+/**
+ * The lists that appear one item at a time, for the soundtrack to blip along. Times are in the
+ * scene's slowed clock (see PACE). The arguments mirror the animations in scenes/, so change them together.
+ */
+const LISTS: Partial<Record<SceneName, number[]>> = {
+	Intro: series(4, (i) => shown(0.35 + i * 0.12, 0.55)),
+	Split: series(5, (i) => shown(1.1 + i * 0.16)),
+	Records: series(4, (i) => shown(0.6 + i * 0.35, 0.55)),
+	Outro: series(6, (i) => shown(0.4 + i * 0.12)),
+};
+
+export type Cue = {at: number; scene: SceneName};
+
+/** When list items appear, in seconds from the start of the video. */
+export const cuesFor = (withGoals: boolean): Cue[] =>
+	scenesFor(withGoals).flatMap(({name, start}) => (LISTS[name] ?? []).map((t) => ({at: start + t * PACE, scene: name})));
