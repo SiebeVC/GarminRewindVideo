@@ -1,20 +1,16 @@
-// Synthesises the built-in soundtrack (our own composition, no samples) into public/soundtrack.mp3.
+// Synthesises the built-in soundtrack (our own composition, no samples) into public/soundtrack*.mp3.
 // 120 BPM, so every scene start in src/video/timing.ts falls on a beat.
+// There are two tracks, because the video is one scene longer when the viewer set a goal.
 import {execSync} from 'node:child_process';
 import {rmSync, writeFileSync} from 'node:fs';
+import {scenesFor, secondsFor} from '../src/video/timing.ts';
 
 const RATE = 44100;
-const LENGTH = 74.5;
 const BEAT = 0.5;
-const CUTS = [0, 6, 12, 18, 24.5, 30.5, 37, 43, 49.5, 55.5, 62, 68];
-const HEART = [49.5, 55.5];
-const OUTRO = 68;
 
-const samples = Math.round(RATE * LENGTH);
-const left = new Float32Array(samples);
-const right = new Float32Array(samples);
+// set for each track by make()
+let LENGTH, CUTS, HEART, OUTRO, samples, left, right, seed;
 
-let seed = 1;
 const noise = () => {
 	seed = (seed * 48271) % 2147483647;
 	return (seed / 2147483647) * 2 - 1;
@@ -86,6 +82,18 @@ const pad = (at, length, midis) => {
 		add(at, length, 0.05, (t) => sine(f * 1.003, t) * shape(t), i % 2 ? -0.4 : 0.4);
 	});
 };
+
+const make = (file, withGoals) => {
+LENGTH = secondsFor(withGoals);
+const scenes = scenesFor(withGoals);
+CUTS = scenes.map((s) => s.start);
+const heart = scenes.find((s) => s.name === 'Heart');
+HEART = [heart.start, heart.start + heart.duration];
+OUTRO = scenes.at(-1).start;
+samples = Math.round(RATE * LENGTH);
+left = new Float32Array(samples);
+right = new Float32Array(samples);
+seed = 1;
 
 // Am – F – C – G, one bar (2 s) each
 const CHORDS = [
@@ -161,7 +169,11 @@ for (let i = 0; i < samples; i++) {
 
 writeFileSync('soundtrack.tmp.wav', wav);
 try {
-	execSync('npx remotion ffmpeg -y -i soundtrack.tmp.wav -b:a 160k public/soundtrack.mp3', {stdio: 'inherit'});
+	execSync(`npx remotion ffmpeg -y -i soundtrack.tmp.wav -b:a 160k public/${file}`, {stdio: 'inherit'});
 } finally {
 	rmSync('soundtrack.tmp.wav');
 }
+};
+
+make('soundtrack.mp3', false);
+make('soundtrack-goals.mp3', true);

@@ -1,7 +1,10 @@
 import {registerAacEncoder} from '@mediabunny/aac-encoder';
 import {canRenderMediaOnWeb, renderMediaOnWeb, renderStillOnWeb} from '@remotion/web-renderer';
 import {Rewind, type RewindProps} from '../video/Rewind';
-import {DURATION_IN_FRAMES, FPS, HEIGHT, WIDTH} from '../video/timing';
+import {hasGoals} from '../video/personal';
+import {FPS, framesFor, HEIGHT, WIDTH} from '../video/timing';
+
+export const sizeOf = (format: RewindProps['format']) => ({width: WIDTH, height: format === 'square' ? WIDTH : HEIGHT});
 
 // Some browsers (the one built into VS Code, for one) claim they can encode AAC and then fail with
 // "Audio codec disabled by product policy", so always use the bundled encoder.
@@ -17,10 +20,9 @@ export const exportProblem = async (withSound: boolean): Promise<string | null> 
 const composition = (props: RewindProps) => ({
 	id: 'Rewind',
 	component: Rewind,
-	durationInFrames: DURATION_IN_FRAMES,
+	durationInFrames: framesFor(hasGoals(props.personal)),
 	fps: FPS,
-	width: WIDTH,
-	height: HEIGHT,
+	...sizeOf(props.format),
 	defaultProps: props,
 });
 

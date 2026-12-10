@@ -4,9 +4,10 @@ import type {Units} from '../core/format';
 import type {YearStats} from '../core/types';
 import {enter, leave} from './motion';
 import {MONO} from './theme';
+import type {Personal} from './personal';
 import {PACE} from './timing';
 
-export type SceneProps = {stats: YearStats; units: Units; accent: string; title: string};
+export type SceneProps = {stats: YearStats; units: Units; accent: string; title: string; personal: Personal};
 
 /** `t` drives the entrances and is slowed down; `time` is real seconds, for things that keep moving. */
 type Clock = {t: number; time: number};

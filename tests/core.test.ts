@@ -3,9 +3,12 @@ import {describe, expect, it} from 'vitest';
 import {parseFit} from '../src/core/fit';
 import {importFiles} from '../src/core/import';
 import {sampleActivities} from '../src/core/sample';
+import {persona} from '../src/core/persona';
 import {computeStats} from '../src/core/stats';
 import type {Activity} from '../src/core/types';
+import {hasGoals, NOBODY} from '../src/video/personal';
 import {partialRoute, projectRoute, trimRoute} from '../src/video/route';
+import {scenesFor} from '../src/video/timing';
 import {buildFit} from './fitBuilder';
 
 const source = (name: string, bytes: Uint8Array) => ({name, read: async () => bytes});
@@ -141,5 +144,24 @@ describe('route', () => {
 		expect(half.at(-1)![1]).toBeCloseTo(500, 0);
 		expect(partialRoute(route, 0)).toHaveLength(1);
 		expect(partialRoute(route, 1).at(-1)![1]).toBeCloseTo(route.points.at(-1)![1], 5);
+	});
+});
+
+describe('personal', () => {
+	it('names the athlete type after the strongest habit', () => {
+		// Saturdays at 7:00
+		const mornings = Array.from({length: 10}, (_, i) => activity({start: Date.UTC(2026, 0, 3 + i * 7, 7)}));
+		const stats = computeStats([...mornings, activity({start: Date.UTC(2026, 11, 28, 12)})], 2026)!;
+		expect(stats.habits.early).toBeCloseTo(10 / 11);
+		expect(persona(stats).title).toBe('Early Bird');
+		expect(stats.split[0].distance).toBe(110000);
+	});
+
+	it('adds the goals scene only when there is a goal, keeping cuts on the beat', () => {
+		expect(hasGoals(NOBODY)).toBe(false);
+		expect(hasGoals({...NOBODY, nextGoal: '  '})).toBe(false);
+		expect(hasGoals({...NOBODY, goals: {...NOBODY.goals, run: 1000}})).toBe(true);
+		expect(scenesFor(true)).toHaveLength(scenesFor(false).length + 1);
+		expect(scenesFor(true).every((s) => Number.isInteger(s.start * 2))).toBe(true);
 	});
 });

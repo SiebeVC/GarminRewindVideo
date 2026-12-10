@@ -1,13 +1,14 @@
 import type {PlayerRef} from '@remotion/player';
 import React, {useEffect, useRef, useState} from 'react';
+import {hasGoals} from '../video/personal';
 import type {RewindProps} from '../video/Rewind';
-import {FPS, SCENES} from '../video/timing';
+import {FPS, scenesFor, type SceneTime} from '../video/timing';
 import {renderImage} from './export';
 
 /** The scene on screen at a frame. */
-const sceneAt = (frame: number) => {
-	const index = SCENES.filter((s) => frame >= Math.round(s.start * FPS)).length - 1;
-	return {number: index + 1, name: SCENES[index].name};
+const sceneAt = (scenes: SceneTime[], frame: number) => {
+	const index = scenes.filter((s) => frame >= Math.round(s.start * FPS)).length - 1;
+	return {number: index + 1, name: scenes[index].name};
 };
 
 type Shot = {file: File; url: string; label: string};
@@ -23,13 +24,14 @@ export const ShareFrame: React.FC<{
 	const [error, setError] = useState<string | null>(null);
 	const latest = useRef(props);
 	latest.current = props;
+	const scenes = scenesFor(props !== null && hasGoals(props.personal));
 
 	// an image no longer matches once something changes
 	useEffect(() => setShot(null), [props]);
 	useEffect(() => () => void (shot && URL.revokeObjectURL(shot.url)), [shot]);
 
 	const jumpTo = (name: string) => {
-		const scene = SCENES.find((s) => s.name === name);
+		const scene = scenes.find((s) => s.name === name);
 		if (!scene) return;
 		player.current?.pause();
 		// near the end of the scene, when everything has appeared
@@ -40,7 +42,7 @@ export const ShareFrame: React.FC<{
 		if (!props || !player.current) return;
 		player.current.pause();
 		const frame = player.current.getCurrentFrame();
-		const {number, name} = sceneAt(frame);
+		const {number, name} = sceneAt(scenes, frame);
 		setCapturing(true);
 		setError(null);
 		try {
@@ -74,14 +76,14 @@ export const ShareFrame: React.FC<{
 
 	return (
 		<>
-			<h2>4. Share a frame</h2>
+			<h2>5. Share a frame</h2>
 			<p className="hint">Pause the preview where you like, or jump to a scene.</p>
 			<div className="row">
 				<select aria-label="Jump to scene" value="" onChange={(e) => jumpTo(e.target.value)} disabled={!props}>
 					<option value="" disabled>
 						Jump to scene…
 					</option>
-					{SCENES.map((s, i) => (
+					{scenes.map((s, i) => (
 						<option key={s.name} value={s.name}>
 							{i + 1}. {s.name}
 						</option>

@@ -5,14 +5,17 @@ import type {Units} from '../core/format';
 import type {YearStats} from '../core/types';
 import {useFonts} from './fonts';
 import {enter, progress} from './motion';
+import {hasGoals, possessive, type Personal} from './personal';
 import {projectRoute, trimRoute} from './route';
 import type {SceneProps} from './Scene';
 import {Effort, Heart, Records} from './scenes/efforts';
 import {Calendar, Months, Split, Streak} from './scenes/rhythm';
 import {RouteMap, RouteStats} from './scenes/route';
+import {Goals, PersonaScene} from './scenes/personal';
 import {Climb, Distance, Intro, Outro} from './scenes/totals';
+import {SidePanel} from './SidePanel';
 import {DARK, INK, mix, MONO, readableAccent, SANS} from './theme';
-import {SCENES, type SceneName} from './timing';
+import {HEIGHT, scenesFor, WIDTH, type SceneName, type SceneTime} from './timing';
 
 export type RewindProps = {
 	stats: YearStats;
@@ -23,6 +26,8 @@ export type RewindProps = {
 	hideRouteEnds: boolean;
 	/** URL of an audio file; null for a silent video */
 	musicSrc: string | null;
+	personal: Personal;
+	format: 'vertical' | 'square';
 };
 
 const ACCENT_BACKGROUND: SceneName[] = ['Distance', 'Streak'];
@@ -30,14 +35,19 @@ const ROUTE_TRIM_METRES = 500;
 const MUSIC_FADE_SECONDS = 2;
 
 /** Story-style progress bars and header, cross-fading between scene colours. */
-const Chrome: React.FC<{title: string; accent: string; children: React.ReactNode}> = ({title, accent, children}) => {
+const Chrome: React.FC<{title: string; accent: string; scenes: SceneTime[]; children: React.ReactNode}> = ({
+	title,
+	accent,
+	scenes,
+	children,
+}) => {
 	const frame = useCurrentFrame();
 	const {fps} = useVideoConfig();
 	const t = frame / fps;
-	const found = SCENES.findIndex((s) => t >= s.start && t < s.start + s.duration);
-	const index = found === -1 ? SCENES.length - 1 : found;
-	const current = SCENES[index];
-	const previous = SCENES[index - 1] ?? current;
+	const found = scenes.findIndex((s) => t >= s.start && t < s.start + s.duration);
+	const index = found === -1 ? scenes.length - 1 : found;
+	const current = scenes[index];
+	const previous = scenes[index - 1] ?? current;
 	const colored = (name: SceneName) => ACCENT_BACKGROUND.includes(name);
 	const blend = enter(t, current.start, 0.5);
 	const background = mix(colored(previous.name) ? accent : DARK, colored(current.name) ? accent : DARK, blend);
@@ -46,7 +56,7 @@ const Chrome: React.FC<{title: string; accent: string; children: React.ReactNode
 	return (
 		<AbsoluteFill style={{background, fontFamily: SANS, overflow: 'hidden'}}>
 			<div style={{position: 'absolute', left: 48, right: 48, top: 56, display: 'flex', gap: 8}}>
-				{SCENES.map((s) => (
+				{scenes.map((s) => (
 					<div
 						key={s.name}
 						style={{flex: 1, height: 6, borderRadius: 3, background: mix(background, ink, 0.25), overflow: 'hidden'}}
@@ -73,7 +83,7 @@ const Chrome: React.FC<{title: string; accent: string; children: React.ReactNode
 			>
 				<span>{title}</span>
 				<span>
-					{String(index + 1).padStart(2, '0')} / {SCENES.length}
+					{String(index + 1).padStart(2, '0')} / {scenes.length}
 				</span>
 			</div>
 			{children}
@@ -81,7 +91,16 @@ const Chrome: React.FC<{title: string; accent: string; children: React.ReactNode
 	);
 };
 
-export const Rewind: React.FC<RewindProps> = ({stats, title, units, hideRouteEnds, musicSrc, ...chosen}) => {
+export const Rewind: React.FC<RewindProps> = ({
+	stats,
+	title,
+	units,
+	hideRouteEnds,
+	musicSrc,
+	personal,
+	format,
+	...chosen
+}) => {
 	useFonts();
 	const accent = readableAccent(chosen.accent);
 	const {fps, durationInFrames} = useVideoConfig();
@@ -94,7 +113,8 @@ export const Rewind: React.FC<RewindProps> = ({stats, title, units, hideRouteEnd
 	}, [stats, hideRouteEnds]);
 
 	const mapUnderEffort = route !== null && stats.routeActivity?.start === stats.effort.start;
-	const props: SceneProps = {stats, units, accent, title};
+	const props: SceneProps = {stats, units, accent, title, personal};
+	const timeline = scenesFor(hasGoals(personal));
 
 	const scenes: Record<SceneName, React.ReactNode> = {
 		Intro: <Intro {...props} />,
@@ -108,12 +128,14 @@ export const Rewind: React.FC<RewindProps> = ({stats, title, units, hideRouteEnd
 		Heart: <Heart {...props} />,
 		Records: <Records {...props} />,
 		Streak: <Streak {...props} />,
+		Goals: <Goals {...props} />,
+		Persona: <PersonaScene {...props} />,
 		Outro: <Outro {...props} />,
 	};
 
-	return (
-		<Chrome title={`${title} ${stats.year}`} accent={accent}>
-			{SCENES.map((s) => (
+	const story = (
+		<Chrome title={`${personal.name ? possessive(personal.name) : title} ${stats.year}`} accent={accent} scenes={timeline}>
+			{timeline.map((s) => (
 				<Sequence
 					key={s.name}
 					name={s.name}
@@ -124,6 +146,24 @@ export const Rewind: React.FC<RewindProps> = ({stats, title, units, hideRouteEnd
 				</Sequence>
 			))}
 			{route && <RouteMap route={route} accent={accent} withEffort={mapUnderEffort} />}
+		</Chrome>
+	);
+
+	// square: the story at full height on the left, the personal column beside it
+	const scale = 1080 / HEIGHT;
+
+	return (
+		<AbsoluteFill>
+			{format === 'square' ? (
+				<>
+					<div style={{position: 'absolute', left: 0, top: 0, width: WIDTH, height: HEIGHT, scale: String(scale), transformOrigin: 'top left'}}>
+						{story}
+					</div>
+					<SidePanel left={WIDTH * scale} stats={stats} units={units} accent={accent} title={title} personal={personal} />
+				</>
+			) : (
+				story
+			)}
 			{musicSrc && (
 				// a shorter track of the visitor's own repeats; a longer one fades out with the video
 				<Audio
@@ -132,6 +172,6 @@ export const Rewind: React.FC<RewindProps> = ({stats, title, units, hideRouteEnd
 					volume={(f) => Math.max(0, Math.min(1, (durationInFrames - f) / (MUSIC_FADE_SECONDS * fps)))}
 				/>
 			)}
-		</Chrome>
+		</AbsoluteFill>
 	);
 };

@@ -1,14 +1,19 @@
 import React from 'react';
 import {Composition} from 'remotion';
 import {defaultProps} from './defaults';
+import {hasGoals} from './personal';
 import {Rewind} from './Rewind';
-import {DURATION_IN_FRAMES, FPS, HEIGHT, WIDTH} from './timing';
+import {FPS, framesFor, HEIGHT, WIDTH} from './timing';
 
 export const Root: React.FC = () => (
 	<Composition
 		id="Rewind"
 		component={Rewind}
-		durationInFrames={DURATION_IN_FRAMES}
+		durationInFrames={framesFor(false)}
+		calculateMetadata={({props}) => ({
+			durationInFrames: framesFor(hasGoals(props.personal)),
+			height: props.format === 'square' ? WIDTH : HEIGHT,
+		})}
 		fps={FPS}
 		width={WIDTH}
 		height={HEIGHT}

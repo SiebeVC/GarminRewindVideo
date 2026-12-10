@@ -192,7 +192,9 @@ flowchart LR
 | 9 | Heart | 49.5 | Time in 5 HR zones |
 | 10 | Records | 55.5 | Personal bests |
 | 11 | Streak | 62 | Longest streak, busiest week |
-| 12 | Outro | 68 to 74.5 | Summary card |
+| 12 | Goals | 68 | Progress on the viewer's goals; only when a goal is set |
+| 13 | Persona | 74 (68 without goals) | Athlete type from training habits |
+| 14 | Outro | 80 to 86.5 (74 to 80.5 without goals) | Summary card |
 
 **Determinism.** Every animated value depends only on the frame number. Sample data uses a seeded random generator.
 
@@ -203,6 +205,8 @@ flowchart LR
 **Duplicates.** Activities with the same start time, sport and duration are counted once.
 
 **Privacy.** FIT content stays in memory and is not stored or sent. No analytics on activity data.
+
+**Personal details.** Name, photo and goals are optional, held in memory only and drawn into the video. The square format places the vertical story beside a side panel.
 
 **Fonts.** Fonts are self-hosted through `@fontsource` packages.
 
@@ -257,7 +261,7 @@ flowchart LR
 
 | ID | Risk | Priority | Mitigation |
 |---|---|:-:|---|
-| R-01 | Rendering about 2,200 frames (at 30 fps) at 1080×1920 may miss the 5-minute goal on slower devices (ADR-001, QS-03). | High | The 74.5 s sample video took 222 s once in headless Chrome on the development PC. Slower devices are untested. |
+| R-01 | Rendering up to 2,600 frames (at 30 fps) at 1080×1920 may miss the 5-minute goal on slower devices (ADR-001, QS-03). | High | The longest sample video (86.5 s, with goals and photo) took 299 s once in headless Chrome on the development PC, at the limit of the goal. Slower devices are untested. |
 | R-02 | The design uses styles not listed as supported by the web renderer: `vectorEffect`, `strokeDashoffset`, `fontVariantNumeric`, `textWrap`, repeating gradient backgrounds, and possibly CSS grid. | High | Handled: flex layouts and computed SVG paths replace these styles. Checked in an export in Chrome only; Firefox and Safari are untested. |
 | R-03 | Large exports may exhaust browser memory because all files are read at once. | Medium | Process files one at a time in the worker. |
 | R-04 | A shared route map can reveal where the user lives. | Medium | The first and last 500 m are hidden by default. A route that passes home midway still shows it. |

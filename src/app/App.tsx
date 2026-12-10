@@ -4,13 +4,15 @@ import type {Units} from '../core/format';
 import {sampleActivities} from '../core/sample';
 import {availableYears, computeStats} from '../core/stats';
 import type {Activity, ImportResult} from '../core/types';
-import {BUILT_IN_MUSIC} from '../video/defaults';
+import {BUILT_IN_MUSIC, BUILT_IN_MUSIC_WITH_GOALS} from '../video/defaults';
+import {hasGoals} from '../video/personal';
 import {Rewind, type RewindProps} from '../video/Rewind';
 import {ACCENTS, readableAccent} from '../video/theme';
-import {DURATION_IN_FRAMES, FPS, HEIGHT, WIDTH} from '../video/timing';
+import {FPS, framesFor} from '../video/timing';
 import {ColorPicker} from './ColorPicker';
-import {exportProblem, renderVideo} from './export';
+import {exportProblem, renderVideo, sizeOf} from './export';
 import type {WorkerMessage} from './import.worker';
+import {NO_ANSWERS, PersonalFields, toPersonal} from './PersonalFields';
 import {ShareFrame} from './ShareFrame';
 
 const SAMPLE = sampleActivities();
@@ -38,6 +40,8 @@ export const App: React.FC = () => {
 	const [maxHr, setMaxHr] = useState('');
 	const [music, setMusic] = useState<'built-in' | 'own' | 'none'>('built-in');
 	const [ownTrack, setOwnTrack] = useState<{url: string; name: string} | null>(null);
+	const [answers, setAnswers] = useState(NO_ANSWERS);
+	const [format, setFormat] = useState<RewindProps['format']>('vertical');
 	const [problem, setProblem] = useState<string | null>(null);
 	const [rendering, setRendering] = useState<number | null>(null);
 	const [video, setVideo] = useState<{url: string; size: number; seconds: number} | null>(null);
@@ -51,11 +55,15 @@ export const App: React.FC = () => {
 		return computeStats(activities, year, override >= 100 && override <= 230 ? override : null);
 	}, [activities, year, maxHr]);
 
-	const musicSrc = music === 'built-in' ? BUILT_IN_MUSIC : music === 'own' ? (ownTrack?.url ?? null) : null;
+	const personal = useMemo(() => toPersonal(answers, units), [answers, units]);
+	const withGoals = hasGoals(personal);
+	const builtIn = withGoals ? BUILT_IN_MUSIC_WITH_GOALS : BUILT_IN_MUSIC;
+	const musicSrc = music === 'built-in' ? builtIn : music === 'own' ? (ownTrack?.url ?? null) : null;
+	const size = sizeOf(format);
 
 	const props = useMemo<RewindProps | null>(
-		() => (stats ? {stats, title, units, accent, hideRouteEnds, musicSrc} : null),
-		[stats, title, units, accent, hideRouteEnds, musicSrc],
+		() => (stats ? {stats, title, units, accent, hideRouteEnds, musicSrc, personal, format} : null),
+		[stats, title, units, accent, hideRouteEnds, musicSrc, personal, format],
 	);
 
 	const withSound = musicSrc !== null;
@@ -167,7 +175,10 @@ export const App: React.FC = () => {
 					{status}
 				</p>
 
-				<h2>2. Settings</h2>
+				<h2>2. About you</h2>
+				<PersonalFields answers={answers} onChange={setAnswers} units={units} year={year} disabled={busy} />
+
+				<h2>3. Settings</h2>
 				<fieldset disabled={busy}>
 					<label>
 						Year
@@ -217,13 +228,20 @@ export const App: React.FC = () => {
 						</>
 					)}
 					<ColorPicker value={accent} onChange={setAccent} />
+					<label>
+						Format
+						<select value={format} onChange={(e) => setFormat(e.target.value as RewindProps['format'])}>
+							<option value="vertical">Vertical 9:16</option>
+							<option value="square">Square 1:1</option>
+						</select>
+					</label>
 					<label className="check">
 						<input type="checkbox" checked={hideRouteEnds} onChange={(e) => setHideRouteEnds(e.target.checked)} />
 						Hide the first and last 500 m of the route
 					</label>
 				</fieldset>
 
-				<h2>3. Export</h2>
+				<h2>4. Export</h2>
 				{problem ? (
 					<p className="error">{problem}</p>
 				) : (
@@ -247,7 +265,7 @@ export const App: React.FC = () => {
 				{exportError && <p className="error">Export failed: {exportError}</p>}
 				{video && (
 					<p className="status">
-						<a className="button primary" href={video.url} download={`rewind-${year}.mp4`}>
+						<a className="button primary" href={video.url} download={`rewind-${year}${format === 'square' ? '-square' : ''}.mp4`}>
 							Download MP4
 						</a>{' '}
 						{(video.size / 1e6).toFixed(1)} MB, made in {Math.round(video.seconds)} s
@@ -260,14 +278,20 @@ export const App: React.FC = () => {
 			<section className="preview">
 				{props ? (
 					<Player
+						// the player does not resize an existing instance
+						key={format}
 						ref={player}
 						component={Rewind}
 						inputProps={props}
-						durationInFrames={DURATION_IN_FRAMES}
+						durationInFrames={framesFor(withGoals)}
 						fps={FPS}
-						compositionWidth={WIDTH}
-						compositionHeight={HEIGHT}
-						style={{height: '100%', aspectRatio: `${WIDTH} / ${HEIGHT}`, maxWidth: '100%'}}
+						compositionWidth={size.width}
+						compositionHeight={size.height}
+						style={
+							format === 'square'
+								? {width: '100%', maxWidth: 'calc(100vh - 48px)', aspectRatio: '1 / 1'}
+								: {height: '100%', aspectRatio: '9 / 16', maxWidth: '100%'}
+						}
 						controls
 						loop
 						acknowledgeRemotionLicense={false}

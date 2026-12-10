@@ -1,18 +1,26 @@
 import React from 'react';
+import {Img} from 'remotion';
 import {distanceUnit, formatNumber, heightLabel, heightUnit} from '../../core/format';
 import {Athlete, Crossing} from '../athletes';
 import {draw, enter, pop, rise} from '../motion';
+import {possessive} from '../personal';
 import {Label, Scene, type SceneProps} from '../Scene';
 import {DARK, INK, LINE, MONO, MUTE, SOFT} from '../theme';
 
-export const Intro: React.FC<SceneProps> = ({stats, accent, title}) => (
+export const Intro: React.FC<SceneProps> = ({stats, accent, title, personal}) => (
 	<Scene color={INK} center>
 		{({t, time}) => (
 			<div style={{display: 'flex', flexDirection: 'column', gap: 40}}>
 				<Crossing kind="ride" color={SOFT} top={250} size={220} time={time} from={1.8} duration={3.8} opacity={0.35} />
 				<Crossing kind="run" color={accent} top={1470} size={340} time={time} from={0.4} duration={5} />
+				{personal.photo && (
+					<Img
+						src={personal.photo}
+						style={{width: 260, height: 260, borderRadius: 130, border: `8px solid ${accent}`, scale: String(pop(t, 0.2, 0.7))}}
+					/>
+				)}
 				<div style={rise(enter(t, 0.2))}>
-					<Label color={accent}>Your year in sport</Label>
+					<Label color={accent}>{personal.name ? `${possessive(personal.name)} year in sport` : 'Your year in sport'}</Label>
 				</div>
 				<div
 					style={{
@@ -49,7 +57,7 @@ export const Intro: React.FC<SceneProps> = ({stats, accent, title}) => (
 					{title}
 				</div>
 				<div style={{...rise(enter(t, 1.9)), fontSize: 46, color: SOFT, maxWidth: 820, lineHeight: 1.2}}>
-					{stats.activeDays} days you showed up. Let's run it back.
+					{stats.activeDays} days you showed up{personal.name ? `, ${personal.name}` : ''}. Let's run it back.
 				</div>
 			</div>
 		)}
@@ -148,7 +156,7 @@ export const Climb: React.FC<SceneProps> = ({stats, units, accent}) => (
 	</Scene>
 );
 
-export const Outro: React.FC<SceneProps> = ({stats, units, accent, title}) => (
+export const Outro: React.FC<SceneProps> = ({stats, units, accent, title, personal}) => (
 	<Scene color={INK}>
 		{({t, time}) => {
 			const cells = [
@@ -165,7 +173,9 @@ export const Outro: React.FC<SceneProps> = ({stats, units, accent, title}) => (
 					<Crossing kind="ride" color={INK} top={1600} size={230} time={time} from={1.5} duration={3.6} />
 					<Crossing kind="hike" color={MUTE} top={1600} size={230} time={time} from={2.8} duration={3.6} />
 					<div style={{...rise(enter(t, 0.1)), display: 'flex', alignItems: 'baseline', justifyContent: 'space-between'}}>
-						<span style={{fontSize: 80, fontWeight: 800, letterSpacing: '-0.05em', lineHeight: 0.9}}>{title}</span>
+						<span style={{fontSize: personal.name.length > 12 ? 56 : 80, fontWeight: 800, letterSpacing: '-0.05em', lineHeight: 0.9}}>
+							{personal.name || title}
+						</span>
 						<span style={{fontSize: 120, fontWeight: 800, letterSpacing: '-0.05em', lineHeight: 0.9, color: accent}}>
 							{stats.year}
 						</span>
@@ -202,9 +212,13 @@ export const Outro: React.FC<SceneProps> = ({stats, units, accent, title}) => (
 							</div>
 						))}
 					</div>
-					<div style={{...rise(enter(t, 1.6)), fontSize: 84, fontWeight: 700, letterSpacing: '-0.03em', marginTop: 60}}>
-						See you in {stats.year + 1}
-						<span style={{color: accent}}>.</span>
+					<div style={{...rise(enter(t, 1.6)), display: 'flex', alignItems: 'center', gap: 32, marginTop: 40}}>
+						{personal.photo && <Img src={personal.photo} style={{width: 170, height: 170, borderRadius: 85}} />}
+						<div style={{flex: 1, fontSize: personal.photo || personal.name ? 68 : 84, fontWeight: 700, letterSpacing: '-0.03em'}}>
+							See you in {stats.year + 1}
+							{personal.name ? `, ${personal.name}` : ''}
+							<span style={{color: accent}}>.</span>
+						</div>
 					</div>
 				</>
 			);
