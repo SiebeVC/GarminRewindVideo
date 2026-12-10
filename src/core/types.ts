@@ -54,7 +54,9 @@ export type YearStats = {
 	count: number;
 	months: {hours: number; bySport: Partial<Record<Sport, number>>}[];
 	bestMonth: number;
-	split: {sport: Sport; hours: number; sessions: number; share: number}[];
+	split: {sport: Sport; hours: number; sessions: number; share: number; distance: number}[];
+	/** shares from 0 to 1: sessions starting before 9:00 or from 18:00, and time spent on weekends */
+	habits: {early: number; late: number; weekend: number};
 	/** 12 rows of 31 days: -1 = no such day, 0 = rest, 1..4 = intensity */
 	calendar: number[][];
 	activeDays: number;

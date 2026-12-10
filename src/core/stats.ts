@@ -60,7 +60,8 @@ export const computeStats = (
 
 	const totals = {distance: 0, timerTime: 0, ascent: 0, kcal: 0};
 	const months: YearStats['months'] = Array.from({length: 12}, () => ({hours: 0, bySport: {}}));
-	const sports = new Map<Sport, {hours: number; sessions: number}>();
+	const sports = new Map<Sport, {hours: number; sessions: number; distance: number}>();
+	const habits = {early: 0, late: 0, weekend: 0};
 	/** minutes per day */
 	const daily = new Map<number, number>();
 	/** hours per week, keyed by Monday */
@@ -78,8 +79,16 @@ export const computeStats = (
 		month.hours += hours;
 		month.bySport[a.type] = (month.bySport[a.type] ?? 0) + hours;
 
-		const sport = sports.get(a.type) ?? {hours: 0, sessions: 0};
-		sports.set(a.type, {hours: sport.hours + hours, sessions: sport.sessions + 1});
+		const sport = sports.get(a.type) ?? {hours: 0, sessions: 0, distance: 0};
+		sports.set(a.type, {
+			hours: sport.hours + hours,
+			sessions: sport.sessions + 1,
+			distance: sport.distance + a.distance,
+		});
+
+		if (date.getUTCHours() < 9) habits.early++;
+		if (date.getUTCHours() >= 18) habits.late++;
+		if (date.getUTCDay() % 6 === 0) habits.weekend += a.timerTime;
 
 		const day = dayStart(a.start);
 		daily.set(day, (daily.get(day) ?? 0) + a.timerTime / 60);
@@ -142,6 +151,11 @@ export const computeStats = (
 		split: [...sports]
 			.map(([sport, s]) => ({sport, ...s, share: s.hours / (totals.timerTime / 3600)}))
 			.sort((a, b) => b.hours - a.hours),
+		habits: {
+			early: habits.early / activities.length,
+			late: habits.late / activities.length,
+			weekend: totals.timerTime ? habits.weekend / totals.timerTime : 0,
+		},
 		calendar,
 		activeDays: days.length,
 		daysElapsed: (lastDay - Date.UTC(year, 0, 1)) / DAY + 1,
