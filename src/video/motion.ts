@@ -11,8 +11,11 @@ export const enter = (t: number, start: number, duration = 0.6) =>
 export const draw = (t: number, start: number, duration = 1.2) =>
 	Easing.inOut(Easing.cubic)(progress(t, start, start + duration));
 
-export const pop = (t: number, start: number, duration = 0.55) =>
-	Easing.out(Easing.back(1.70158))(progress(t, start, start + duration));
+export const pop = (t: number, start: number, duration = 0.55) => {
+	const value = Easing.out(Easing.back(1.70158))(progress(t, start, start + duration));
+	// the easing gives 2e-16 instead of 0 before it starts; the exporter cannot draw something that small
+	return Math.abs(value) < 0.001 ? 0 : value;
+};
 
 export const leave = (t: number, end: number) => Easing.in(Easing.cubic)(progress(t, end - 0.35, end));
 
