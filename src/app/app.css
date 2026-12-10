@@ -100,6 +100,11 @@ button:disabled {
 	cursor: default;
 }
 
+/* keeps the hidden input inside its button; otherwise it can stretch the page and add a scrollbar */
+label.button {
+	position: relative;
+}
+
 /* visually hidden, still reachable with the keyboard */
 .button input[type='file'] {
 	position: absolute;
@@ -263,6 +268,38 @@ fieldset label.custom {
 .demo strong {
 	display: block;
 	color: var(--accent);
+}
+
+.help {
+	margin: 0 0 12px;
+	padding: 10px 12px;
+	border: 1px solid var(--border);
+	border-radius: 12px;
+	background: var(--surface);
+	line-height: 1.5;
+}
+
+.help summary {
+	cursor: pointer;
+	color: var(--accent);
+}
+
+.help ol {
+	margin: 10px 0;
+	padding-left: 22px;
+}
+
+.help li {
+	margin-bottom: 6px;
+}
+
+.help a {
+	color: var(--accent);
+}
+
+.help p {
+	margin: 8px 0 0;
+	color: #a9aeb6;
 }
 
 progress {

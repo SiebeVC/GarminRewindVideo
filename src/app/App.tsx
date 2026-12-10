@@ -12,6 +12,7 @@ import {ACCENTS, readableAccent} from '../video/theme';
 import {FPS, framesFor} from '../video/timing';
 import {ColorPicker} from './ColorPicker';
 import {exportProblem, renderVideo, sizeOf} from './export';
+import {GarminExportHelp} from './GarminExportHelp';
 import type {WorkerMessage} from './import.worker';
 import {NO_ANSWERS, PersonalFields, toPersonal} from './PersonalFields';
 import {ShareFrame} from './ShareFrame';
@@ -164,6 +165,7 @@ export const App: React.FC = () => {
 				<p className="hint">Your files are read and rendered on this device. They are not uploaded.</p>
 
 				<h2>1. Your activities</h2>
+				<GarminExportHelp />
 				<div className="row">
 					<label className="button primary">
 						Choose .fit / .zip

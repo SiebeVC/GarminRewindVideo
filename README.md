@@ -20,6 +20,17 @@ Under **About you** you can add your name, a photo, goals for the year and a goa
 
 The **All your routes** scene draws the GPS tracks that stay close together on one map; longer or further trips are left off and counted underneath. With **Hide where routes start and end** on, each track there loses a different 0.5 to 1.5 km at both ends (500 m on the single-route map). This does not hide where you live: where many tracks meet is still obvious, so think before sharing that scene publicly.
 
+### Getting all your data from Garmin
+
+1. In a web browser (not the Garmin Connect phone app), open [Garmin's data management page](https://www.garmin.com/account/datamanagement/) and sign in.
+2. Choose **Export Your Data**, then **Request Data Export**.
+3. Wait for Garmin's email with a download link. This often takes about two days and can take up to 30.
+4. Download the ZIP soon, and give it to the app as it is. It finds the FIT files inside, including those in ZIPs within the ZIP.
+
+If a very large export fails to load, unpack it and use **Choose folder** on the `DI_CONNECT` folder. The archive holds all the personal data Garmin has about you, so keep it private; the app reads only `.fit` and `.zip` files, on your device. Garmin's menu names may differ slightly.
+
+### Adding files
+
 You can select or drop several `.zip` files at once. Files added later are combined with the earlier ones, and an activity that appears twice counts once. **Remove my files** starts over.
 
 Until you choose files, the app shows a made-up athlete. The video then carries a see-through diagonal **Demo data** watermark, as do any frames or MP4s made from it.
