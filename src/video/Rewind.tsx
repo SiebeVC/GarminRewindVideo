@@ -16,7 +16,7 @@ import {RouteMap, RouteStats} from './scenes/route';
 import {Goals, PersonaScene} from './scenes/personal';
 import {Climb, Distance, Intro, Outro} from './scenes/totals';
 import {SidePanel} from './SidePanel';
-import {DARK, INK, mix, MONO, readableAccent, SANS} from './theme';
+import {DARK, INK, mix, MONO, readableAccent, SANS, SITE} from './theme';
 import {HEIGHT, scenesFor, WIDTH, type SceneName, type SceneTime} from './timing';
 
 export type RewindProps = {
@@ -117,6 +117,22 @@ const Chrome: React.FC<{title: string; accent: string; scenes: SceneTime[]; chil
 				</span>
 			</div>
 			{children}
+			<div
+				style={{
+					position: 'absolute',
+					left: 0,
+					right: 0,
+					bottom: 14,
+					display: 'flex',
+					justifyContent: 'center',
+					font: `500 26px ${MONO}`,
+					letterSpacing: '0.06em',
+					color: ink,
+					opacity: 0.75,
+				}}
+			>
+				{`Make yours at ${SITE}`}
+			</div>
 		</AbsoluteFill>
 	);
 };

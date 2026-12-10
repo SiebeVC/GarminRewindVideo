@@ -1,5 +1,7 @@
 import type {Sport} from '../core/types';
 
+/** Shown in the video, so that viewers can find the site. A video cannot hold a clickable link. */
+export const SITE = 'videorewindgarmin.vercel.app';
 export const INK = '#F2F3EE';
 export const DARK = '#14161B';
 export const MUTE = '#8D929B';
