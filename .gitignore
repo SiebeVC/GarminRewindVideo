@@ -1,0 +1,14 @@
+node_modules/
+dist/
+build/
+out/
+.env
+.env.local
+# personal activity data must never be committed
+*.fit
+*.FIT
+*.zip
+
+# installed agent skills (restore with skills-lock.json) and local Claude settings
+.agents/
+.claude/
