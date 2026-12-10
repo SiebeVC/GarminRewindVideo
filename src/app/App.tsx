@@ -1,4 +1,4 @@
-import {Player} from '@remotion/player';
+import {Player, type PlayerRef} from '@remotion/player';
 import React, {useEffect, useMemo, useRef, useState} from 'react';
 import type {Units} from '../core/format';
 import {sampleActivities} from '../core/sample';
@@ -10,6 +10,7 @@ import {ACCENTS} from '../video/theme';
 import {DURATION_IN_FRAMES, FPS, HEIGHT, WIDTH} from '../video/timing';
 import {exportProblem, renderVideo} from './export';
 import type {WorkerMessage} from './import.worker';
+import {ShareFrame} from './ShareFrame';
 
 const SAMPLE = sampleActivities();
 
@@ -41,6 +42,7 @@ export const App: React.FC = () => {
 	const [video, setVideo] = useState<{url: string; size: number; seconds: number} | null>(null);
 	const [exportError, setExportError] = useState<string | null>(null);
 	const abort = useRef<AbortController | null>(null);
+	const player = useRef<PlayerRef>(null);
 
 	const years = useMemo(() => availableYears(activities), [activities]);
 	const stats = useMemo(() => {
@@ -260,11 +262,14 @@ export const App: React.FC = () => {
 						{(video.size / 1e6).toFixed(1)} MB, made in {Math.round(video.seconds)} s
 					</p>
 				)}
+
+				<ShareFrame player={player} props={props} disabled={busy} />
 			</section>
 
 			<section className="preview">
 				{props ? (
 					<Player
+						ref={player}
 						component={Rewind}
 						inputProps={props}
 						durationInFrames={DURATION_IN_FRAMES}

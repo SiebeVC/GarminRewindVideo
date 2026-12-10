@@ -143,6 +143,19 @@ input[type='number'] {
 	border-color: #f2f3ee;
 }
 
+.shot {
+	display: flex;
+	gap: 12px;
+	margin-top: 12px;
+}
+
+.shot img {
+	width: 90px;
+	height: 160px;
+	border: 1px solid #2a2e36;
+	border-radius: 8px;
+}
+
 progress {
 	width: 100%;
 	margin-top: 12px;

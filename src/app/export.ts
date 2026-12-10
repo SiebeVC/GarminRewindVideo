@@ -1,5 +1,5 @@
 import {registerAacEncoder} from '@mediabunny/aac-encoder';
-import {canRenderMediaOnWeb, renderMediaOnWeb} from '@remotion/web-renderer';
+import {canRenderMediaOnWeb, renderMediaOnWeb, renderStillOnWeb} from '@remotion/web-renderer';
 import {Rewind, type RewindProps} from '../video/Rewind';
 import {DURATION_IN_FRAMES, FPS, HEIGHT, WIDTH} from '../video/timing';
 
@@ -14,21 +14,29 @@ export const exportProblem = async (withSound: boolean): Promise<string | null> 
 	return result.issues.map((issue) => issue.message).join(' ') || 'This browser cannot export video.';
 };
 
+const composition = (props: RewindProps) => ({
+	id: 'Rewind',
+	component: Rewind,
+	durationInFrames: DURATION_IN_FRAMES,
+	fps: FPS,
+	width: WIDTH,
+	height: HEIGHT,
+	defaultProps: props,
+});
+
+/** One frame of the video as a PNG. */
+export const renderImage = async (props: RewindProps, frame: number): Promise<Blob> => {
+	const still = await renderStillOnWeb({composition: composition(props), inputProps: props, frame});
+	return still.blob({format: 'png'});
+};
+
 export const renderVideo = async (
 	props: RewindProps,
 	onProgress: (fraction: number) => void,
 	signal: AbortSignal,
 ): Promise<Blob> => {
 	const {getBlob} = await renderMediaOnWeb({
-		composition: {
-			id: 'Rewind',
-			component: Rewind,
-			durationInFrames: DURATION_IN_FRAMES,
-			fps: FPS,
-			width: WIDTH,
-			height: HEIGHT,
-			defaultProps: props,
-		},
+		composition: composition(props),
 		inputProps: props,
 		container: 'mp4',
 		muted: props.musicSrc === null,
